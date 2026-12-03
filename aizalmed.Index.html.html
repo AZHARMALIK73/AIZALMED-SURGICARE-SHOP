@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIZALMED SURGICARE - Online Shopping</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f2f5f3;color:#222}
+header{background:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px #0001}
+.logo{width:44px;height:44px;background:#0B5C3F;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+h1{margin:0;font-size:18px;color:#0B2F5C;line-height:1}h1 span{font-size:9px;color:#C9A227;letter-spacing:1px}
+.searchbar{padding:12px;display:flex;gap:8px;background:#fff}input,select{padding:10px;border:1px solid #ccc;border-radius:8px;width:100%}button{cursor:pointer;border:none;border-radius:8px;padding:10px 14px;font-weight:700}
+.btn-green{background:#0B5C3F;color:#fff}.btn-gold{background:#C9A227;color:#fff}.btn-outline{background:#fff;border:1px solid #0B5C3F;color:#0B5C3F}
+.cats{display:flex;gap:8px;overflow:auto;padding:0 12px 10px}.cat{white-space:nowrap;background:#fff;border:1px solid #ddd;padding:7px 12px;border-radius:20px}.cat.active{background:#0B5C3F;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px 20px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 1px 5px #0001}.emoji{font-size:32px}.pname{font-weight:700;font-size:13px;min-height:34px}.salt{font-size:11px;color:#666;min-height:26px}.price{font-size:15px;font-weight:900;color:#0B5C3F}.mrp{font-size:11px;color:#999;text-decoration:line-through}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -2px 10px #0002}.bar button{flex:1;background:#fff;color:#333;border-radius:0;padding:14px 0}.bar button.active{color:#0B5C3F;border-top:3px solid #0B5C3F}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;overflow:auto}.box{background:#fff;margin:20px auto;max-width:520px;padding:16px;border-radius:12px}
+.row{display:flex;gap:8px;margin:8px 0}.badge{font-size:11px;padding:4px 8px;border-radius:20px;background:#eee}.badge.cod{background:#FFF3CD}.badge.ok{background:#D4EDDA}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #eee;padding:8px;text-align:left}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.filter button{background:#eee;color:#333;padding:7px 10px}.filter button.active{background:#0B5C3F;color:#fff}
+</style></head><body>
+<header><div class="logo">A</div><div><h1>AIZALMED SURGICARE<br><span>PRECISION IN EVERY DOSE</span></h1></div><div style="margin-left:auto;text-align:right"><div id="cartCount">Cart: 0</div><button class="btn-green" onclick="showCart()">Cart Dekho</button></div></header>
+
+<div class="searchbar"><input id="search" placeholder="Search - naam / salt likho... jaise Paracetamol, Vitamin... (Owner ke liye 7373 likho)" oninput="render()"><button class="btn-green" onclick="checkOwner()">Search</button></div>
+<div class="cats" id="cats"></div>
+<div id="home"><div class="grid" id="grid"></div></div>
+
+<div id="ordersPage" style="display:none;padding:12px"><h3>My Orders</h3><div id="myOrders"></div></div>
+<div id="ownerPage" style="display:none;padding:12px">
+<h2>Owner Panel - AIZALMED</h2>
+<div class="filter" id="ownerFilters"></div>
+<div id="summary" style="background:#E8F5E9;padding:12px;border-radius:10px;margin-bottom:10px"></div>
+<h3>Product Add Karo</h3>
+<div class="row"><input id="npName" placeholder="Product Naam"><input id="npSalt" placeholder="Salt"></div>
+<div class="row"><input id="npPrice" type="number" placeholder="Price"><input id="npMrp" type="number" placeholder="MRP"><select id="npCat"><option>Medicines</option><option>Surgical</option><option>Health Devices</option><option>Baby Care</option><option>Ayurvedic</option></select></div>
+<button class="btn-green" onclick="addProduct()">+ Product Add Karo</button>
+<h3>Products List</h3><div id="ownerProducts"></div>
+<h3>Orders - COD Pending / Received</h3><div id="ownerOrders"></div>
+<button class="btn-outline" onclick="logoutOwner()">Owner Logout</button>
+</div>
+
+<div style="height:70px"></div>
+<div class="bar"><button class="active" onclick="goHome(this)">🏠 Home</button><button onclick="goOrders(this)">📦 My Orders</button><button onclick="goOwner(this)">👤 Owner</button></div>
+
+<div class="modal" id="cartModal"><div class="box"><h3>Cart</h3><div id="cartItems"></div>
+<input id="cName" placeholder="Customer Naam"><br><br><input id="cMobile" placeholder="Mobile No"><br><br><input id="cAddr" placeholder="Full Address"><br><br>
+<select id="payType"><option value="COD">COD - Cash on Delivery</option><option value="UPI">UPI</option><option value="CARD">CARD</option></select><br><br>
+<div id="cartTotal" style="font-weight:900"></div><br><button class="btn-green" onclick="placeOrder()">Order Place Karo</button> <button onclick="closeCart()">Band Karo</button></div></div>
+<div class="modal" id="pinModal"><div class="box"><h3>Owner PIN</h3><input id="pin" type="password" placeholder="PIN likho - 7373"><br><br><button class="btn-green" onclick="checkPin()">Login</button> <button onclick="document.getElementById('pinModal').style.display='none'">Cancel</button></div></div>
+
+<script>
+let products=JSON.parse(localStorage.getItem('aiz_products')||'null')||[
+{id:1,name:'Paracetamol 650 Tablet',salt:'Paracetamol 650mg',cat:'Medicines',price:32,mrp:45,emoji:'💊'},
+{id:2,name:'Azithromycin 500 Tablet',salt:'Azithromycin 500mg',cat:'Medicines',price:85,mrp:120,emoji:'💊'},
+{id:3,name:'Vitamin C + Zinc Tablet',salt:'Vitamin C + Zinc',cat:'Medicines',price:95,mrp:140,emoji:'🍊'},
+{id:4,name:'Nebulizer Machine',salt:'Nebulizer - RGB',cat:'Health Devices',price:1250,mrp:1899,emoji:'🫁'},
+{id:5,name:'BP Monitor Digital',salt:'BP Monitor',cat:'Health Devices',price:1450,mrp:2100,emoji:'❤️'},
+{id:6,name:'Glucometer Kit',salt:'Sugar Check Machine',cat:'Health Devices',price:650,mrp:999,emoji:'🩸'},
+{id:7,name:'Digital Thermometer',salt:'Thermometer',cat:'Health Devices',price:110,mrp:180,emoji:'🌡️'},
+{id:8,name:'ORS Powder - Orange',salt:'ORS Electrolyte',cat:'Medicines',price:22,mrp:30,emoji:'🧃'},
+];
+let cart=JSON.parse(localStorage.getItem('aiz_cart')||'[]');
+let orders=JSON.parse(localStorage.getItem('aiz_orders')||'[]');
+let activeCat='All', ownerFilter='All';
+function save(){localStorage.setItem('aiz_products',JSON.stringify(products));localStorage.setItem('aiz_cart',JSON.stringify(cart));localStorage.setItem('aiz_orders',JSON.stringify(orders));}
+function renderCats(){let cats=['All',...new Set(products.map(p=>p.cat))];document.getElementById('cats').innerHTML=cats.map(c=>`<div class="cat ${c==activeCat?'active':''}" onclick="activeCat='${c}';render()">${c}</div>`).join('')}
+function render(){
+renderCats();let q=document.getElementById('search').value.toLowerCase();
+let list=products.filter(p=>(activeCat=='All'||p.cat==activeCat)&&(!q||(p.name+' '+p.salt+' '+p.cat).toLowerCase().includes(q)));
+document.getElementById('grid').innerHTML=list.map(p=>`<div class="card"><div class="emoji">${p.emoji}</div><div class="pname">${p.name}</div><div class="salt">${p.salt} • ${p.cat}</div><div><span class="price">₹${p.price}</span> <span class="mrp">₹${p.mrp}</span></div><br><button class="btn-green" style="width:100%" onclick="addToCart(${p.id})">ADD +</button></div>`).join('')||'<p style="padding:20px">Koi product nahi mila. Owner se product add karwao.</p>';
+document.getElementById('cartCount').innerText='Cart: '+cart.reduce((a,b)=>a+b.qty,0);
+}
+function addToCart(id){let f=cart.find(x=>x.id==id);if(f)f.qty++;else cart.push({id,qty:1});save();render();alert('Cart me add ho gaya!')}
+function showCart(){document.getElementById('cartModal').style.display='block';let h='';let total=0;cart.forEach(c=>{let p=products.find(x=>x.id==c.id);if(!p)return;let t=p.price*c.qty;total+=t;h+=`<div class="row" style="justify-content:space-between"><span>${p.name} x ${c.qty}</span><b>₹${t}</b></div>`});document.getElementById('cartItems').innerHTML=h||'Cart khaali hai';document.getElementById('cartTotal').innerText='Total: ₹'+total;}
+function closeCart(){document.getElementById('cartModal').style.display='none'}
+function placeOrder(){let n=document.getElementById('cName').value,m=document.getElementById('cMobile').value,a=document.getElementById('cAddr').value;if(!n||!m||!a||cart.length==0){alert('Naam, Mobile, Address bharo aur Cart me product daalo');return}let total=cart.reduce((s,c)=>{let p=products.find(x=>x.id==c.id);return s+(p?p.price*c.qty:0)},0);let o={id:'AZ'+Date.now().toString().slice(-6),name:n,mobile:m,addr:a,pay:document.getElementById('payType').value,payStatus:document.getElementById('payType').value=='COD'?'Pending':'Received',status:'Placed',total,items:cart.map(c=>{let p=products.find(x=>x.id==c.id);return p.name+' x '+c.qty}).join(', ')};orders.unshift(o);cart=[];save();render();closeCart();alert('Order Ho Gaya! Order ID: '+o.id+'\\nPayment: '+o.pay+' - '+o.payStatus);goOrders();}
+function goHome(el){document.querySelectorAll('.bar button').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('home').style.display='block';document.getElementById('ordersPage').style.display='none';document.getElementById('ownerPage').style.display='none'}
+function goOrders(el){if(el){document.querySelectorAll('.bar button').forEach(b=>b.classList.remove('active'));el.classList.add('active')}document.getElementById('home').style.display='none';document.getElementById('ordersPage').style.display='block';document.getElementById('ownerPage').style.display='none';document.getElementById('myOrders').innerHTML=orders.map(o=>`<div style="background:#fff;padding:12px;border-radius:10px;margin-bottom:10px"><b>${o.id}</b> • ₹${o.total}<br>${o.items}<br>${o.name} - ${o.mobile}<br><span class="badge cod">${o.pay} - ${o.payStatus=='Pending'?'Payment Pending':'Payment Received'}</span> <span class="badge">${o.status}</span></div>`).join('')||'Abhi koi order nahi hai';}
+function goOwner(el){document.getElementById('pinModal').style.display='block'}
+function checkOwner(){if(document.getElementById('search').value.trim()=='7373'){document.getElementById('pinModal').style.display='block'}else{render()}}
+function checkPin(){if(document.getElementById('pin').value=='7373'){document.getElementById('pinModal').style.display='none';openOwner()}else alert('Galat PIN')}
+function openOwner(){document.querySelectorAll('.bar button').forEach(b=>b.classList.remove('active'));document.getElementById('home').style.display='none';document.getElementById('ordersPage').style.display='none';document.getElementById('ownerPage').style.display='block';renderOwner()}
+function logoutOwner(){document.getElementById('ownerPage').style.display='none';document.getElementById('home').style.display='block'}
+function addProduct(){let n=document.getElementById('npName').value,s=document.getElementById('npSalt').value,p=+document.getElementById('npPrice').value,m=+document.getElementById('npMrp').value,c=document.getElementById('npCat').value;if(!n||!p){alert('Naam aur Price bharo');return}products.unshift({id:Date.now(),name:n,salt:s,cat:c,price:p,mrp:m||p,emoji:'💊'});save();render();renderOwner();alert('Product Customer ko dikhne lagega!')}
+function renderOwner(){
+let filters=['All','COD Pending','COD Received','UPI','CARD','Delivered'];
+document.getElementById('ownerFilters').innerHTML=filters.map(f=>`<button class="${ownerFilter==f?'active':''}" onclick="ownerFilter='${f}';renderOwner()">${f}</button>`).join('');
+let codPend=orders.filter(o=>o.pay=='COD'&&o.payStatus=='Pending').reduce((a,o)=>a+o.total,0);
+let codRec=orders.filter(o=>o.pay=='COD'&&o.payStatus=='Received').reduce((a,o)=>a+o.total,0);
+document.getElementById('summary').innerHTML=`<b>COD Pending: ₹${codPend}</b> | <b>COD Received: ₹${codRec}</b> | Total Orders: ${orders.length}`;
+document.getElementById('ownerProducts').innerHTML=products.map(p=>`<div class="row" style="justify-content:space-between;background:#f8f8f8;padding:8px;border-radius:8px"><span>${p.name} - ₹${p.price}</span><button style="background:#ff4444;color:#fff" onclick="delProd(${p.id})">Delete</button></div>`).join('');
+let list=orders.filter(o=>{if(ownerFilter=='COD Pending')return o.pay=='COD'&&o.payStatus=='Pending';if(ownerFilter=='COD Received')return o.pay=='COD'&&o.payStatus=='Received';if(ownerFilter=='UPI')return o.pay=='UPI';if(ownerFilter=='CARD')return o.pay=='CARD';if(ownerFilter=='Delivered')return o.status=='Delivered';return true});
+document.getElementById('ownerOrders').innerHTML=list.map((o,idx)=>{let realIdx=orders.indexOf(o);return `<div style="background:#fff;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid #eee"><b>${o.id}</b> • ₹${o.total} • ${o.name} - ${o.mobile}<br>${o.items}<br><span class="badge cod">${o.pay} - ${o.payStatus}</span> <span class="badge">${o.status}</span><br><br>${o.pay=='COD'&&o.payStatus=='Pending'?`<button class="btn-green" onclick="markReceived(${realIdx})">✅ PAYMENT RECEIVED - CASH MIL GAYA</button>`:o.payStatus=='Received'?'<b style="color:green">✓ Payment Received</b>':''} <button onclick="changeStatus(${realIdx})">Status: Packed/Shipped/Delivered</button></div>`}).join('')||'Koi order nahi hai is filter me';
+}
+function delProd(id){products=products.filter(p=>p.id!=id);save();render();renderOwner()}
+function markReceived(i){orders[i].payStatus='Received';save();renderOwner();alert('COD Payment Received ho gaya!')}
+function changeStatus(i){let s=prompt('Status likho: Packed / Shipped / Delivered',orders[i].status);if(s){orders[i].status=s;save();renderOwner()}}
+render();
+</script></body></html>
